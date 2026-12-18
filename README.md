@@ -12,7 +12,7 @@ Install dependencies with `npm install`. To run on Android, start an emulator or
 
 SQLite stores the visit ID, shop name, outcome, notes, visit timestamp, sync status and last sync error. A visit is inserted as `pending` before the sync service runs. Offline saves remain pending. Failed sync attempts remain in SQLite and can be retried from the visit card; connectivity restoration retries pending and failed records. A process interrupted during `syncing` resets those records to `pending` at database initialization.
 
-The fake API waits briefly and simulates occasional failure. Replace `fakeApi` in `src/services/syncService.ts` with a real API call and send the local visit ID as an idempotency key to avoid duplicates if a response is lost.
+The fake API waits briefly and simulates occasional failure. Offline or unknown connectivity leaves a visit pending. Requests are bounded by a timeout, failures stay in SQLite for retry, and SQLite atomically claims only pending or failed visits. On startup, interrupted `syncing` rows return to `pending`. The sync API sends `visit.id` as its idempotency key; the real backend must enforce idempotency for that key so a retry after a lost response cannot create a duplicate server record.
 
 ## Checks
 

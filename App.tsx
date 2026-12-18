@@ -12,7 +12,13 @@ export type RootStackParamList = {TodayVisits: undefined; AddVisit: undefined};
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
-  useEffect(() => NetInfo.addEventListener(state => { if (state.isConnected) void syncUnsentVisits(); }), []);
+  useEffect(() => NetInfo.addEventListener(state => {
+    if (state.isConnected === true && state.isInternetReachable === true) {
+      void syncUnsentVisits().catch(error =>
+        console.error('Automatic visit synchronization failed.', error),
+      );
+    }
+  }), []);
   return <SafeAreaProvider><StatusBar barStyle="dark-content"/><NavigationContainer>
     <Stack.Navigator initialRouteName="TodayVisits" screenOptions={{headerStyle:{backgroundColor:'#f4f6f3'},headerShadowVisible:false,headerTintColor:'#15231e',contentStyle:{backgroundColor:'#f4f6f3'}}}>
       <Stack.Screen name="TodayVisits" component={TodayVisitsScreen} options={{headerShown:false}}/>
