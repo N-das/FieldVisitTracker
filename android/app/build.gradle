@@ -78,19 +78,24 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.fieldvisittracker"
+
     defaultConfig {
         applicationId "com.fieldvisittracker"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
-        externalNativeBuild {
-            cmake {
-                // Keep the generated native targets within available Windows memory.
-                arguments "-DCMAKE_JOB_POOLS=rn_compile=1", "-DCMAKE_JOB_POOL_COMPILE=rn_compile"
-            }
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+            include "armeabi-v7a", "arm64-v8a"
+            universalApk false
         }
     }
+
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -99,16 +104,19 @@ android {
             keyPassword 'android'
         }
     }
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
+
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.debug
-            minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            minifyEnabled true
+            shrinkResources true
+
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
         }
     }
 }
